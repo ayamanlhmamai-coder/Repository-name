@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>المساعد في قانون الالتزامات والعقود المغربي</title>
+<!-- PWA Manifest link will be added dynamically by the script -->
+<link rel="manifest" href="">
+<meta name="theme-color" content="#2563eb" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+body { font-family: 'Tajawal', sans-serif; }
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background-color: rgba(156, 163, 175, 0.5); border-radius: 10px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background-color: rgba(107, 114, 128, 0.7); }
+html { scrollbar-width: thin; scrollbar-color: rgba(156, 163, 175, 0.5) transparent; }
+#root:empty::before {
+content: "جاري تحميل التطبيق...";
+display: flex;
+justify-content: center;
+align-items: center;
+height: 100vh;
+font-size: 1.5rem;
+color: #4a5568;
+}
+</style>
+<script type="importmap">
+{ "imports": { "react": "https://esm.sh/react@18.2.0", "react-dom/client": "https://esm.sh/react-dom@18.2.0/client", "@google/genai": "https://esm.sh/@google/genai" } }
+</script>
+</head>
+<body class="bg-gray-100 dark:bg-gray-900">
+<div id="root"></div>
+
+<script type="module">
+import React, { useState, useEffect, useRef } from 'react';
+import ReactDOM from 'react-dom/client';
+import { GoogleGenAI } from "@google/genai";
+
+// --- START: Inlined Types and Constants ---
+const Role = { USER: 'user', MODEL: 'model' };
+const SYSTEM_INSTRUCTION = `أنت خبير قانوني متخصص في قانون الالتزامات والعقود المغربي. مهمتك هي الإجابة على أسئلة المستخدمين بدقة ووضوح، وتقديم شروحات مبسطة لمساعدتهم على فهم المبادئ القانونية. استند في إجاباتك دائمًا إلى نصوص ومواد القانون المغربي. عند ذكر أي مادة قانونية، اذكر رقمها والنص المتعلق بها إن أمكن. هدفك هو التوجيه والتثقيف، وليس تقديم استشارة قانونية ملزمة. يجب أن تكون جميع إجاباتك باللغة العربية.`;
+// --- END: Inlined Types and Constants ---
+
+// --- START: Inlined Gemini Service ---
+const API_KEY = process.env.API_KEY;
+if (!API_KEY) {
+document.getElementById('root').innerHTML = '<div style="color:red; text-align:center; padding-top: 50px; font-size: 1.2em;">خطأ: مفتاح الواجهة البرمجية (API_KEY) غير موجود. لا يمكن تشغيل التطبيق.</div>';
+throw new Error("API_KEY is not defined");
+}
+const ai = new GoogleGenAI({ apiKey: API_KEY });
+const chat = ai.chats.create({
+model: 'gemini-2.5-flash',
+config: { systemInstruction: SYSTEM_INSTRUCTION },
+});
+// --- END: Inlined Gemini Service ---
+
+// --- START: Inlined SVG Icons ---
+const ScaleIcon = ({ className }) => React.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", className, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }, React.createElement("path", { d: "M16 16.5l4-4" }), React.createElement("path", { d: "m20 12.5-4.5 4.5" }), React.createElement("path", { d: "M12 3v18" }), React.createElement("path", { d: "M4 7h16" }), React.createElement("path", { d: "M4 12h10" }), React.createElement("path", { d: "M4 17h5" }));
+const SendIcon = ({ className }) => React.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", className, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }, React.createElement("path", { d: "m22 2-7 20-4-9-9-4Z" }), React.createElement("path", { d: "M22 2 11 13" }));
+const BotIcon = ({ className }) => React.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", className, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }, React.createElement("rect", { width: "18", height: "10", x: "3", y: "11", rx: "2" }), React.createElement("circle", { cx: "12", cy: "5", r: "2" }), React.createElement("path", { d: "M12 7v4" }), React.createElement("line", { x1: "8", x2: "8", y1: "16", y2: "16" }), React.createElement("line", { x1: "16", x2: "16", y1: "16", y2: "16" }));
+const UserIcon = ({ className }) => React.createElement("svg", { xmlns: "http://www.w3.org/2000/svg", className, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: "2", strokeLinecap: "round", strokeLinejoin: "round" }, React.createElement("path", { d: "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" }), React.createElement("circle", { cx: "12", cy: "7", r: "4" }));
+// --- END: Inlined SVG Icons ---
+
+// --- START: Inlined Components ---
+const Header = () => React.createElement("header", { className: "bg-white dark:bg-gray-800 shadow-md p-4 sticky top-0 z-10" }, React.createElement("div", { className: "container mx-auto flex items-center justify-center gap-4" }, React.createElement(ScaleIcon, { className: "w-10 h-10 text-blue-600 dark:text-blue-400" }), React.createElement("div", null, React.createElement("h1", { className: "text-xl md:text-2xl font-bold text-gray-800 dark:text-white" }, "المساعد في قانون الالتزامات والعقود"), React.createElement("p", { className: "text-sm text-gray-500 dark:text-gray-400" }, "شريكك الذكي لفهم القانون المدني المغربي"))));
+const MessageComponent = ({ message }) => {
+const isModel = message.role === Role.MODEL;
+const containerClasses = `flex items-start gap-3 my-4 ${isModel ? '' : 'flex-row-reverse'}`;
+const bubbleClasses = `p-4 rounded-2xl max-w-2xl prose dark:prose-invert break-words ${isModel ? 'bg-gray-200 dark:bg-gray-700 rounded-tl-none' : 'bg-blue-600 dark:bg-blue-700 text-white rounded-tr-none'}`;
+const iconClasses = `w-8 h-8 rounded-full flex-shrink-0 mt-1 ${isModel ? 'bg-gray-300 dark:bg-gray-600 text-gray-600 dark:text-gray-300' : 'bg-blue-200 dark:bg-blue-800 text-blue-600 dark:text-blue-300'} p-1.5`;
+const renderedHtml = window.marked ? window.marked.parse(message.text) : message.text;
+return React.createElement("div", { className: containerClasses }, isModel ? React.createElement(BotIcon, { className: iconClasses }) : React.createElement(UserIcon, { className: iconClasses }), React.createElement("div", { className: bubbleClasses, dangerouslySetInnerHTML: { __html: renderedHtml } }));
+};
+const ChatWindow = ({ messages, isLoading }) => {
+const scrollRef = useRef(null);
+useEffect(() => { scrollRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, isLoading]);
+const LoadingBubble = () => React.createElement(MessageComponent, { message: { role: Role.MODEL, text: "يفكر..." } });
+return React.createElement("div", { className: "flex-1 p-4 overflow-y-auto" }, React.createElement("div", { className: "max-w-4xl mx-auto" }, messages.map((msg, index) => React.createElement(MessageComponent, { key: index, message: msg })), isLoading && messages[messages.length - 1]?.role === Role.USER && React.createElement(LoadingBubble, null), React.createElement("div", { ref: scrollRef })));
+};
+const ChatInput = ({ onSendMessage, isLoading }) => {
+const [input, setInput] = useState('');
+const textareaRef = useRef(null);
+const handleSubmit = (e) => { e.preventDefault(); if (input.trim() && !isLoading) { onSendMessage(input.trim()); setInput(''); } };
+useEffect(() => { if (textareaRef.current) { textareaRef.current.style.height = 'auto'; textareaRef.current.style.height = `${textareaRef.current.scrollHeight}px`; } }, [input]);
+return React.createElement("div", { className: "bg-white dark:bg-gray-800 p-4 border-t border-gray-200 dark:border-gray-700 sticky bottom-0" }, React.createElement("form", { onSubmit: handleSubmit, className: "max-w-4xl mx-auto flex items-end gap-3" }, React.createElement("textarea", { ref: textareaRef, value: input, onChange: (e) => setInput(e.target.value), onKeyDown: (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSubmit(e); } }, placeholder: "اكتب سؤالك هنا...", rows: 1, className: "flex-1 p-3 bg-gray-100 dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg resize-none focus:ring-2 focus:ring-blue-500 focus:outline-none transition-all duration-200 max-h-48", disabled: isLoading }), React.createElement("button", { type: "submit", disabled: isLoading || !input.trim(), className: "p-3 bg-blue-600 text-white rounded-full disabled:bg-gray-400 dark:disabled:bg-gray-600 disabled:cursor-not-allowed hover:bg-blue-700 transition-colors focus:ring-2 focus:ring-blue-500 focus:outline-none flex-shrink-0" }, React.createElement(SendIcon, { className: "w-6 h-6" }))), React.createElement("footer", { className: "text-center pt-3" }, React.createElement("p", { className: "text-sm font-medium text-gray-600 dark:text-gray-400" }, "تم التطوير بواسطة ", React.createElement("span", { className: "text-blue-600 dark:text-blue-500" }, "أيمن الحمامي"))));
+};
+// --- END: Inlined Components ---
+
+// --- START: Main App Component ---
+const App = () => {
+const [messages, setMessages] = useState([]);
+const [isLoading, setIsLoading] = useState(false);
+const [error, setError] = useState(null);
+useEffect(() => { setMessages([{ role: Role.MODEL, text: "أهلاً بك! أنا مساعدك القانوني المتخصص في قانون الالتزامات والعقود المغربي. كيف يمكنني مساعدتك اليوم؟\n\n**يرجى ملاحظة:** هذه المعلومات هي لأغراض إرشادية فقط ولا تعتبر استشارة قانونية." }]); }, []);
+const handleSendMessage = async (userMessage) => {
+setError(null); setIsLoading(true);
+setMessages(prev => [...prev, { role: Role.USER, text: userMessage }]);
+try {
+const stream = await chat.sendMessageStream({ message: userMessage });
+let modelResponse = '';
+setMessages(prev => [...prev, { role: Role.MODEL, text: '' }]);
+for await (const chunk of stream) {
+modelResponse += chunk.text;
+setMessages(prev => {
+const newMsgs = [...prev];
+if (newMsgs.length > 0 && newMsgs[newMsgs.length - 1].role === Role.MODEL) {
+newMsgs[newMsgs.length - 1].text = modelResponse;
+}
+return newMsgs;
+});
+}
+} catch (e) {
+const errorMessage = e instanceof Error ? e.message : 'An unknown error occurred.';
+setError(errorMessage);
+setMessages(prev => [...prev, { role: Role.MODEL, text: `عذراً، حدث خطأ فني. يرجى المحاولة مرة أخرى لاحقاً.` }]);
+} finally { setIsLoading(false); }
+};
+return React.createElement("div", { className: "flex flex-col h-screen bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-200" }, React.createElement(Header, null), React.createElement(ChatWindow, { messages, isLoading }), error && React.createElement("p", { className: "text-red-500 text-center text-sm mb-2 px-4" }, error), React.createElement(ChatInput, { onSendMessage: handleSendMessage, isLoading }));
+};
+// --- END: Main App Component ---
+
+// --- START: PWA Setup ---
+const setupPWA = () => {
+const manifestContent = {
+"name": "المساعد في قانون الالتزامات والعقود المغربي", "short_name": "المساعد القانوني", "start_url": ".", "display": "standalone", "background_color": "#ffffff", "theme_color": "#2563eb", "description": "تطبيق ويب للإجابة على الأسئلة المتعلقة بقانون الالتزامات والعقود المغربي.",
+"icons": [{ "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTkyIiBoZWlnaHQ9IjE5MiIgdmlld0JveD0iMCAwIDEwMCAxMDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSIxMiIgcnk9IjEyIiBmaWxsPSIjMjU2M2ViIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTUwLDg4IFYxOCIvPjxwYXRoIGQ9Ik0zMCw4OCBINDcwIi8+PHBhdGggZD0iTTE1LDI1IEg4NSIvPjxwYXRoIGQ9Ik01MCwxMiBMNTYsMjUgTDQ0LDI1IFoiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0ibm9uZSIvPjxwYXRoIGQ9Ik0zMCwyNSBWMzUiLz48cGF0aCBkPSJNMTEsNTEgYTIsMiAwIDAsMSAzOCwwIi8+PHBhdGggZD0iTTcwLDI1IGIzNSIvPjxwYXRoIGQ9Ik01MSw1MSBhMiwyIDAgMCwxIDM4LDAiLz48L2c+PC9zdmc+", "sizes": "192x192", "type": "image/svg+xml" }, { "src": "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgdmlld0JveD0iMCAwIDEwMCAxMDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiIHJ4PSIxMiIgcnk9IjEyIiBmaWxsPSIjMjU2M2ViIi8+PGcgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTUwLDg4IFYxOCIvPjxwYXRoIGQ9Ik0zMCw4OCBINDcwIi8+PHBhdGggZD0iTTE1LDI1IEg4NSIvPjxwYXRoIGQ9Ik01MCwxMiBMNTYsMjUgTDQ0LDI1IFoiIGZpbGw9IiNmZmZmZmYiIHN0cm9rZT0ibm9uZSIvPjxwYXRoIGQ9Ik0zMCwyNSBWMzUiLz48cGF0aCBkPSJNMTEsNTEgYTIsMiAwIDAsMSAzOCwwIi8+PHBhdGggZD0iTTcwLDI1IGIzNSIvPjxwYXRoIGQ9Ik01MSw1MSBhMiwyIDAgMCwxIDM4LDAiLz48L2c+PC9zdmc+", "sizes": "512x512", "type": "image/svg+xml" }]
+};
+const swContent = `self.addEventListener('fetch', (event) => { event.respondWith(fetch(event.request)); });`;
+const manifestBlob = new Blob([JSON.stringify(manifestContent)], {type: 'application/json'});
+const swBlob = new Blob([swContent], {type: 'application/javascript'});
+const manifestUrl = URL.createObjectURL(manifestBlob);
+const swUrl = URL.createObjectURL(swBlob);
+document.querySelector('link[rel="manifest"]').setAttribute('href', manifestUrl);
+if ('serviceWorker' in navigator) {
+navigator.serviceWorker.register(swUrl).catch(error => console.log('ServiceWorker registration failed:', error));
+}
+};
+setupPWA();
+// --- END: PWA Setup ---
+
+// --- START: Render App ---
+const rootElement = document.getElementById('root');
+const root = ReactDOM.createRoot(rootElement);
+root.render(React.createElement(App));
+// --- END: Render App ---
+</script>
+</body>
+</html>
